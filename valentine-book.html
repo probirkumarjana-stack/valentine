@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine's Day Book</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: radial-gradient(circle at center, #831843, #500724);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .floating-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .floating-elements.background {
+            opacity: 0.15;
+        }
+
+        .floating-elements.foreground {
+            opacity: 0.25;
+        }
+
+        .float-item {
+            position: absolute;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes floatingBounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .book-container {
+            perspective: 1800px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .book {
+            width: 90vw;
+            max-width: 600px;
+            height: 85vh;
+            max-height: 800px;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        .page {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #f8f8f8 0%, #fff 50%, #fef5f8 100%);
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            transform-style: preserve-3d;
+            transform-origin: left center;
+            transition: transform 1s cubic-bezier(0.15, 1, 0.3, 1);
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .page::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(to right, rgba(0,0,0,0.1), transparent);
+        }
+
+        .page.flipped {
+            transform: rotateY(-180deg);
+            cursor: default;
+        }
+
+        .page-content {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .page-back {
+            transform: rotateY(180deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8rem;
+            opacity: 0.1;
+        }
+
+        /* Cover Page Styles */
+        .cover {
+            background: #be185d;
+            background-image: radial-gradient(circle, rgba(255,255,255,0.2) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .ribbon {
+            position: absolute;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: all 0.6s ease;
+        }
+
+        .ribbon.horizontal {
+            width: 100%;
+            height: 60px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .ribbon.vertical {
+            width: 60px;
+            height: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .ribbon.cut {
+            animation: ribbonCut 0.6s forwards;
+        }
+
+        @keyframes ribbonCut {
+            to {
+                transform: scale(3) translateY(-50%);
+                opacity: 0;
+                filter: blur(10px);
+            }
+        }
+
+        .ribbon.vertical.cut {
+            animation: ribbonCutVertical 0.6s forwards;
+        }
+
+        @keyframes ribbonCutVertical {
+            to {
+                transform: scale(3) translateX(-50%);
+                opacity: 0;
+                filter: blur(10px);
+            }
+        }
+
+        .cover-content {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: white;
+            text-align: center;
+        }
+
+        .gift-icon {
+            font-size: 5rem;
+            animation: floatingBounce 3s ease-in-out infinite;
+            margin-bottom: 1rem;
+        }
+
+        .corner-decoration {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border: 3px double #ec4899;
+        }
+
+        .corner-decoration.top-left {
+            top: 1rem;
+            left: 1rem;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .corner-decoration.top-right {
+            top: 1rem;
+            right: 1rem;
+            border-left: none;
+            border-bottom: none;
+        }
+
+        .corner-decoration.bottom-left {
+            bottom: 1rem;
+            left: 1rem;
+            border-right: none;
+            border-top: none;
+        }
+
+        .corner-decoration.bottom-right {
+            bottom: 1rem;
+            right: 1rem;
+            border-left: none;
+            border-top: none;
+        }
+
+        .date-ribbon {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: linear-gradient(135deg, #ec4899, #be185d);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(236,72,153,0.4);
+        }
+
+        .page-emoji {
+            font-size: 5rem;
+            animation: floatingBounce 3s ease-in-out infinite;
+            margin: 1rem 0;
+        }
+
+        .page-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #ec4899, #be185d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .greeting {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            color: #831843;
+            margin-bottom: 1.5rem;
+        }
+
+        .description-card {
+            background: white;
+            padding: 1.5rem;
+            border: 2px dashed #ec4899;
+            border-radius: 12px;
+            transform: rotate(-1deg);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin: 1rem 0;
+        }
+
+        .description-text {
+            color: #500724;
+            line-height: 1.8;
+            margin-bottom: 1rem;
+        }
+
+        .quote {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.2rem;
+            color: #be185d;
+            font-style: italic;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .continue-indicator {
+            text-align: center;
+            margin-top: auto;
+            color: #ec4899;
+            font-size: 0.9rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Proposal Page */
+        .proposal-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+            position: relative;
+        }
+
+        .proposal-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3rem;
+            background: linear-gradient(135deg, #ec4899, #be185d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 2rem;
+        }
+
+        .button-arena {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            height: 200px;
+            margin: 2rem 0;
+        }
+
+        .yes-button, .no-button {
+            position: absolute;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .yes-button {
+            background: linear-gradient(135deg, #ec4899, #be185d);
+            color: white;
+            left: 20%;
+            top: 50%;
+            transform: translate(-50%, -50%) scale(1.2);
+        }
+
+        .yes-button:hover {
+            transform: translate(-50%, -50%) scale(1.3);
+        }
+
+        .no-button {
+            background: white;
+            color: #666;
+            left: 70%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.3s ease;
+        }
+
+        .no-button:hover {
+            transform: translate(-50%, -50%) scale(1.05);
+        }
+
+        /* Success Overlay */
+        .success-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .success-overlay.active {
+            display: flex;
+        }
+
+        .success-card {
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            text-align: center;
+            animation: bounceIn 0.6s;
+            max-width: 90%;
+        }
+
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* Love Calculator */
+        .calculator-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+            height: 100%;
+        }
+
+        .calculator-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #ec4899, #be185d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 2rem;
+        }
+
+        .calculator-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            width: 100%;
+            max-width: 400px;
+            margin-bottom: 2rem;
+        }
+
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .calculator-input {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid #ec4899;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            text-align: center;
+            outline: none;
+        }
+
+        .calculator-input:read-only {
+            background: #fce7f3;
+        }
+
+        .plus-symbol {
+            font-size: 2rem;
+            color: #ec4899;
+            font-weight: bold;
+        }
+
+        .calculate-button {
+            background: linear-gradient(135deg, #ec4899, #be185d);
+            color: white;
+            padding: 1rem 3rem;
+            border-radius: 50px;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            box-shadow: 0 4px 15px rgba(236,72,153,0.4);
+        }
+
+        .calculate-button:hover {
+            transform: scale(1.05);
+        }
+
+        .result-display {
+            margin: 2rem 0;
+            text-align: center;
+            min-height: 150px;
+        }
+
+        .percentage {
+            font-family: 'Dancing Script', cursive;
+            font-size: 4rem;
+            background: linear-gradient(135deg, #ec4899, #be185d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .compatibility-message {
+            font-size: 1.2rem;
+            color: #831843;
+            margin-top: 1rem;
+        }
+
+        .copy-link-button {
+            background: white;
+            color: #be185d;
+            border: 2px solid #ec4899;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: auto;
+        }
+
+        .copy-link-button:hover {
+            background: #fce7f3;
+            transform: scale(1.05);
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            top: 50%;
+            left: 50%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        @keyframes confettiFall {
+            to {
+                transform: translate(var(--x), var(--y)) rotate(var(--rotate));
+                opacity: 0;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .page-title {
+                font-size: 2rem;
+            }
+            .greeting {
+                font-size: 1.1rem;
+            }
+            .page-emoji {
+                font-size: 4rem;
+            }
+            .proposal-title {
+                font-size: 2rem;
+            }
+            .calculator-title {
+                font-size: 2rem;
+            }
+            .percentage {
+                font-size: 3rem;
+            }
+        }
+
+        input, button, .page {
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Background Elements -->
+    <div class="floating-elements background" id="floatingBg"></div>
+    <div class="floating-elements foreground" id="floatingFg"></div>
+
+    <!-- Success Overlay -->
+    <div class="success-overlay" id="successOverlay">
+        <div class="success-card">
+            <div style="font-size: 4rem; margin-bottom: 1rem;">💕🎉💖</div>
+            <h2 style="font-family: 'Dancing Script', cursive; font-size: 2.5rem; color: #be185d; margin-bottom: 1rem;">You Said Yes!</h2>
+            <p style="color: #831843; font-size: 1.2rem; margin-bottom: 2rem;">My heart is dancing with joy! 💃</p>
+            <button class="calculate-button" onclick="closeSuccessOverlay()">Calculate Our Love 💝</button>
+        </div>
+    </div>
+
+    <!-- Book Container -->
+    <div class="book-container">
+        <div class="book" id="book"></div>
+    </div>
+
+    <script>
+        let currentPage = 0;
+        let userName = '';
+        let totalPages = 11; // 0: cover, 1-8: week, 9: proposal, 10: calculator
+
+        const weekData = [
+            { date: 'Feb 7', title: 'Rose Day', emoji: '🌹', desc: 'Like roses that fill the air with their sweet fragrance, your presence fills my life with love and beauty. Each petal whispers of my affection for you.', quote: '"You are the rose in my garden of life, blooming with endless grace."' },
+            { date: 'Feb 8', title: 'Propose Day', emoji: '💍', desc: 'Today I want to speak the words that have been hidden in my heart. Every moment with you feels like a dream I never want to wake up from.', quote: '"Will you let me spend my lifetime making you smile?"' },
+            { date: 'Feb 9', title: 'Chocolate Day', emoji: '🍫', desc: 'Just like chocolate, you bring sweetness and warmth to my life. Every moment with you is a delicious memory I want to savor forever.', quote: '"Life is like a box of chocolates, but you are my favorite flavor - love."' },
+            { date: 'Feb 10', title: 'Teddy Day', emoji: '🧸', desc: 'Like a teddy bear that brings comfort and joy, you are my faithful companion. You make every day brighter with your presence.', quote: '"It\'s the little things that you do, that mean so much to my heart."' },
+            { date: 'Feb 11', title: 'Promise Day', emoji: '🤝', desc: 'I promise to love you unconditionally, to stand by you through every storm, and to cherish every moment we share together.', quote: '"I promise to love you forever, in this life and beyond."' },
+            { date: 'Feb 12', title: 'Hug Day', emoji: '🤗', desc: 'In your arms, I find my home. Your hugs heal my wounds and make everything better. You are my safe haven.', quote: '"A hug is like a boomerang - you get it back right away."' },
+            { date: 'Feb 13', title: 'Kiss Day', emoji: '💋', desc: 'Every kiss tells a secret that only our hearts understand. Your lips speak the language of love that my soul comprehends perfectly.', quote: '"A kiss is a lovely trick designed by nature to stop speech when words become superfluous."' },
+            { date: 'Feb 14', title: "Valentine's Day", emoji: '💝', desc: 'Today we celebrate the beautiful journey of togetherness. You are my Valentine today and always, my love, my life, my everything.', quote: '"I love you not only for what you are, but for who I am when I am with you."' }
+        ];
+
+        // Initialize
+        function init() {
+            // Check URL for name parameter
+            const urlParams = new URLSearchParams(window.location.search);
+            const nameParam = urlParams.get('name');
+            if (nameParam) {
+                userName = nameParam;
+            }
+
+            createFloatingElements();
+            createPages();
+        }
+
+        function createFloatingElements() {
+            const symbols = ['❤️', '🌹', '💝', '✨', '💕', '🎁'];
+            
+            [document.getElementById('floatingBg'), document.getElementById('floatingFg')].forEach(container => {
+                for (let i = 0; i < 15; i++) {
+                    const item = document.createElement('div');
+                    item.className = 'float-item';
+                    item.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                    item.style.left = Math.random() * 100 + '%';
+                    item.style.fontSize = (Math.random() * 20 + 20) + 'px';
+                    item.style.animationDuration = (Math.random() * 10 + 15) + 's';
+                    item.style.animationDelay = Math.random() * 5 + 's';
+                    container.appendChild(item);
+                }
+            });
+        }
+
+        function createPages() {
+            const book = document.getElementById('book');
+            book.innerHTML = '';
+
+            // Cover page
+            book.appendChild(createCoverPage());
+
+            // Week pages
+            weekData.forEach((day, index) => {
+                book.appendChild(createWeekPage(day, index + 1));
+            });
+
+            // Proposal page
+            book.appendChild(createProposalPage());
+
+            // Calculator page
+            book.appendChild(createCalculatorPage());
+
+            updateZIndices();
+        }
+
+        function createCoverPage() {
+            const page = document.createElement('div');
+            page.className = 'page cover';
+            page.style.zIndex = totalPages;
+
+            const hasName = userName !== '';
+            
+            page.innerHTML = `
+                <div class="ribbon horizontal" id="ribbonH"></div>
+                <div class="ribbon vertical" id="ribbonV"></div>
+                <div class="page-content cover-content">
+                    <div class="gift-icon">🎁</div>
+                    ${hasName ? 
+                        `<h1 style="font-family: 'Dancing Script', cursive; font-size: 3rem; margin-bottom: 1rem;">For You, ${userName}</h1>
+                         <p style="font-size: 1.2rem; margin-bottom: 2rem; opacity: 0.9;">A special gift awaits inside...</p>` :
+                        `<h1 style="font-family: 'Dancing Script', cursive; font-size: 3rem; margin-bottom: 1rem;">For Someone Special</h1>
+                         <input type="text" id="nameInput" placeholder="Enter their name..." 
+                                style="padding: 1rem; border-radius: 50px; border: none; text-align: center; font-size: 1.1rem; margin-bottom: 1rem; width: 80%; max-width: 300px; outline: none;">
+                         <p style="font-size: 0.9rem; margin-bottom: 2rem; opacity: 0.7;">Press Enter or click the button</p>`
+                    }
+                    <button onclick="cutRibbon()" id="cutButton" 
+                            style="background: linear-gradient(135deg, #fbbf24, #f59e0b); color: white; padding: 1rem 2rem; border-radius: 50px; border: none; font-weight: 600; cursor: pointer; font-size: 1.1rem; box-shadow: 0 4px 15px rgba(251,191,36,0.4); transition: transform 0.2s;"
+                            onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                        ✂️ Cut Ribbon
+                    </button>
+                </div>
+            `;
+
+            if (!hasName) {
+                setTimeout(() => {
+                    const nameInput = document.getElementById('nameInput');
+                    if (nameInput) {
+                        nameInput.addEventListener('keypress', (e) => {
+                            if (e.key === 'Enter') {
+                                cutRibbon();
+                            }
+                        });
+                        nameInput.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                        });
+                    }
+                }, 100);
+            }
+
+            return page;
+        }
+
+        function cutRibbon() {
+            const nameInput = document.getElementById('nameInput');
+            if (nameInput && !userName) {
+                const inputName = nameInput.value.trim();
+                if (!inputName) {
+                    nameInput.style.border = '2px solid #ef4444';
+                    setTimeout(() => nameInput.style.border = 'none', 500);
+                    return;
+                }
+                userName = inputName;
+                
+                // Update URL
+                const url = new URL(window.location);
+                url.searchParams.set('name', userName);
+                window.history.pushState({}, '', url);
+            }
+
+            // Animate ribbons
+            document.getElementById('ribbonH').classList.add('cut');
+            document.getElementById('ribbonV').classList.add('cut');
+
+            // Create confetti
+            createConfetti();
+
+            // Flip page after animation
+            setTimeout(() => {
+                flipPage(0);
+            }, 600);
+        }
+
+        function createWeekPage(data, pageIndex) {
+            const page = document.createElement('div');
+            page.className = 'page';
+            page.style.zIndex = totalPages - pageIndex;
+
+            page.innerHTML = `
+                <div class="page-content" onclick="flipPage(${pageIndex})">
+                    <div class="corner-decoration top-left"></div>
+                    <div class="corner-decoration top-right"></div>
+                    <div class="corner-decoration bottom-left"></div>
+                    <div class="corner-decoration bottom-right"></div>
+                    <div class="date-ribbon">${data.date}</div>
+                    <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                        <div class="page-emoji">${data.emoji}</div>
+                        <h2 class="page-title">${data.title}</h2>
+                        <p class="greeting">Dearest ${userName || 'Love'},</p>
+                        <div class="description-card">
+                            <p class="description-text">${data.desc}</p>
+                            <p class="quote">${data.quote}</p>
+                        </div>
+                    </div>
+                    <div class="continue-indicator">Tap to Continue →</div>
+                </div>
+                <div class="page-content page-back">
+                    ${data.emoji}
+                </div>
+            `;
+
+            return page;
+        }
+
+        function createProposalPage() {
+            const page = document.createElement('div');
+            page.className = 'page';
+            page.style.zIndex = totalPages - 9;
+
+            page.innerHTML = `
+                <div class="page-content">
+                    <div class="corner-decoration top-left"></div>
+                    <div class="corner-decoration top-right"></div>
+                    <div class="corner-decoration bottom-left"></div>
+                    <div class="corner-decoration bottom-right"></div>
+                    <div class="proposal-container">
+                        <p class="greeting" style="font-size: 1.5rem;">${userName || 'My Love'},</p>
+                        <h2 class="proposal-title">Will You Be My Valentine?</h2>
+                        <p style="color: #831843; margin-bottom: 2rem; max-width: 400px;">I've shared the story of a week filled with love, and now I have one question...</p>
+                        <div class="button-arena" id="buttonArena">
+                            <button class="yes-button" onclick="handleYes(event)">💖 YES 💖</button>
+                            <button class="no-button" id="noButton">No</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="page-content page-back">
+                    💝
+                </div>
+            `;
+
+            setTimeout(() => {
+                const noButton = document.getElementById('noButton');
+                if (noButton) {
+                    noButton.addEventListener('mouseover', moveNoButton);
+                    noButton.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        moveNoButton();
+                    });
+                }
+            }, 100);
+
+            return page;
+        }
+
+        function moveNoButton() {
+            const arena = document.getElementById('buttonArena');
+            const noButton = document.getElementById('noButton');
+            if (!arena || !noButton) return;
+
+            const arenaRect = arena.getBoundingClientRect();
+            const buttonRect = noButton.getBoundingClientRect();
+
+            const maxX = arenaRect.width - buttonRect.width;
+            const maxY = arenaRect.height - buttonRect.height;
+
+            const newX = Math.random() * maxX;
+            const newY = Math.random() * maxY;
+
+            noButton.style.left = newX + 'px';
+            noButton.style.top = newY + 'px';
+            noButton.style.transform = 'none';
+        }
+
+        function handleYes(e) {
+            e.stopPropagation();
+            createConfetti();
+            document.getElementById('successOverlay').classList.add('active');
+        }
+
+        function closeSuccessOverlay() {
+            document.getElementById('successOverlay').classList.remove('active');
+            flipPage(9);
+        }
+
+        function createCalculatorPage() {
+            const page = document.createElement('div');
+            page.className = 'page';
+            page.style.zIndex = totalPages - 10;
+
+            page.innerHTML = `
+                <div class="page-content calculator-container" onclick="event.stopPropagation()">
+                    <div class="corner-decoration top-left"></div>
+                    <div class="corner-decoration top-right"></div>
+                    <div class="corner-decoration bottom-left"></div>
+                    <div class="corner-decoration bottom-right"></div>
+                    <h2 class="calculator-title">💕 Love Calculator 💕</h2>
+                    <div class="calculator-inputs">
+                        <input type="text" class="calculator-input" id="name1" value="${userName}" readonly>
+                        <div class="plus-symbol" style="text-align: center;">+</div>
+                        <input type="text" class="calculator-input" id="name2" placeholder="Enter partner's name...">
+                    </div>
+                    <button class="calculate-button" onclick="calculateLove()">Calculate Compatibility 💝</button>
+                    <div class="result-display" id="result"></div>
+                    <button class="copy-link-button" onclick="copyLink()">📋 Copy Link to Send</button>
+                </div>
+                <div class="page-content page-back">
+                    💕
+                </div>
+            `;
+
+            return page;
+        }
+
+        function calculateLove() {
+            const name1 = document.getElementById('name1').value.trim().toLowerCase();
+            const name2 = document.getElementById('name2').value.trim().toLowerCase();
+
+            if (!name2) {
+                document.getElementById('name2').style.border = '2px solid #ef4444';
+                setTimeout(() => document.getElementById('name2').style.border = '2px solid #ec4899', 500);
+                return;
+            }
+
+            let score;
+            
+            // Special cases
+            if (name1 === name2 || (name1.includes('love') && name2.includes('love'))) {
+                score = 100;
+            } else {
+                // Calculate based on character codes
+                const sum1 = name1.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+                const sum2 = name2.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+                const combined = sum1 + sum2;
+                score = 60 + (combined % 40);
+            }
+
+            // Animate counting
+            const resultDiv = document.getElementById('result');
+            let current = 0;
+            const interval = setInterval(() => {
+                current++;
+                resultDiv.innerHTML = `<div class="percentage">${current}%</div>`;
+                
+                if (current >= score) {
+                    clearInterval(interval);
+                    
+                    let message = '';
+                    if (score === 100) {
+                        message = 'Perfect Match! Soulmates Forever! 💕✨';
+                        createConfetti();
+                    } else if (score >= 90) {
+                        message = 'Perfect Match! Soulmates Forever! 💕';
+                    } else if (score >= 80) {
+                        message = 'Great chemistry! Love is in the air! 💖';
+                    } else {
+                        message = 'Good potential! Keep nurturing your love! 💝';
+                    }
+                    
+                    resultDiv.innerHTML = `
+                        <div class="percentage">${score}%</div>
+                        <div class="compatibility-message">${message}</div>
+                    `;
+                }
+            }, 20);
+        }
+
+        function copyLink() {
+            const url = new URL(window.location);
+            url.searchParams.set('name', userName);
+            
+            navigator.clipboard.writeText(url.toString()).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = '✅ Link Copied!';
+                btn.style.background = '#10b981';
+                btn.style.color = 'white';
+                btn.style.borderColor = '#10b981';
+                
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.background = 'white';
+                    btn.style.color = '#be185d';
+                    btn.style.borderColor = '#ec4899';
+                }, 2000);
+            });
+        }
+
+        function flipPage(pageIndex) {
+            const pages = document.querySelectorAll('.page');
+            if (pageIndex < pages.length && pageIndex >= 0) {
+                pages[pageIndex].classList.add('flipped');
+                currentPage = pageIndex + 1;
+                
+                setTimeout(() => {
+                    updateZIndices();
+                }, 500);
+            }
+        }
+
+        function updateZIndices() {
+            const pages = document.querySelectorAll('.page');
+            pages.forEach((page, index) => {
+                if (page.classList.contains('flipped')) {
+                    page.style.zIndex = index;
+                } else {
+                    page.style.zIndex = totalPages - index;
+                }
+            });
+        }
+
+        function createConfetti() {
+            const colors = ['#ec4899', '#fbbf24', '#ffffff', '#be185d'];
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                
+                const angle = Math.random() * Math.PI * 2;
+                const distance = Math.random() * 300 + 200;
+                const x = Math.cos(angle) * distance;
+                const y = Math.sin(angle) * distance;
+                
+                confetti.style.setProperty('--x', x + 'px');
+                confetti.style.setProperty('--y', y + 'px');
+                confetti.style.setProperty('--rotate', (Math.random() * 720 - 360) + 'deg');
+                
+                confetti.style.animation = `confettiFall ${Math.random() * 1 + 1}s ease-out forwards`;
+                
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => confetti.remove(), 2000);
+            }
+        }
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
